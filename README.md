@@ -1,21 +1,31 @@
 # Robot Arm Studio
 
-Giai đoạn 1 cung cấp mô hình cấu hình và động học thuận cho cánh tay bốn trục gồm đế xoay, vai, khuỷu và cổ tay gập. Hai mẫu tích hợp dùng chung một hàm tính tư thế. Kết quả có đủ các hệ trục để khung nhìn 3D ở giai đoạn sau đặt từng khâu và đầu công tác.
+Robot Arm Studio mô phỏng cánh tay bốn trục gồm đế xoay, vai, khuỷu và cổ tay gập. Hai mẫu tích hợp dùng chung lõi động học thuận để đặt từng khâu trong khung nhìn 3D và hiển thị tọa độ đầu công tác (TCP).
 
-## Cài đặt và kiểm tra
+## Cài đặt và chạy giao diện
 
-Cần Python 3.11 trở lên. Chạy từ thư mục dự án.
+Cần Python 3.11 trở lên và môi trường đồ họa có OpenGL. Chạy từ thư mục dự án.
 
 ```sh
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .
-python -m unittest discover -s tests -v
+python -m pip install -e '.[desktop]'
+python -m robot_arm_studio
 ```
 
 Trên Windows PowerShell, dùng `.\.venv\Scripts\Activate.ps1` để kích hoạt môi trường.
 
-## Tính tư thế
+Chọn **Cánh tay nhỏ** hoặc **Tầm với dài**, sau đó dùng bốn thanh trượt để điều khiển các khớp. Nhập chiều dài cẳng tay theo mm và nhấn Enter để cập nhật hình 3D và tọa độ TCP. Kéo chuột trong khung nhìn để xoay và cuộn để thu phóng. **Về tư thế gốc** đưa bốn góc lệnh về 0° và **Đặt lại góc nhìn** đưa camera về góc mặc định. Hệ trục gốc đế dùng mũi tên dài, hệ trục TCP dùng mũi tên ngắn tại đầu công tác. X có màu đỏ, Y màu lục và Z màu lam.
+
+### Kiểm tra
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+Các ca kiểm thử giao diện cần cài phần phụ thuộc `desktop` và chạy trong phiên có màn hình. Trên Linux, có thể dùng X11 hoặc Wayland. Để chỉ dùng lõi động học, cài bằng `python -m pip install -e .`.
+
+## Tính tư thế từ Python
 
 ```python
 from math import radians
