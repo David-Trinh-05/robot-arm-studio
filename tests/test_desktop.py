@@ -71,6 +71,62 @@ class DesktopTests(unittest.TestCase):
         wrist.setValue(wrist.maximum())
         self.assert_tcp((300.0, 0.0, 186.6))
 
+    def test_tcp_target_applies_solution_and_syncs_controls(self):
+        from robot_arm_studio.ui.tcp_target import TcpTargetDialog
+
+        def solve(dialog):
+            dialog.coordinates[0].setText("200")
+            dialog.coordinates[2].setText("350")
+            dialog._solve()
+            return dialog.result()
+
+        self.window._set_dirty(False)
+        with patch.object(TcpTargetDialog, "exec", solve):
+            self.window.tcp_target_button.click()
+
+        self.assert_tcp((200, 0, 350))
+        self.assertGreater(self.window.sliders["elbow"].value(), 1800)
+        self.assertTrue(self.window.project_name.text().endswith("*"))
+
+    def test_tcp_target_reports_failure_without_applying_angles(self):
+        from robot_arm_studio.core import InverseKinematicsError
+        from robot_arm_studio.ui.tcp_target import TcpTargetDialog
+
+        with patch(
+            "robot_arm_studio.ui.tcp_target.inverse_kinematics",
+            side_effect=InverseKinematicsError,
+        ):
+            dialog = TcpTargetDialog(self.window, self.window.robot, self.window.angles_rad)
+            dialog._solve()
+
+        self.assertFalse(dialog.error.isHidden())
+        self.assertEqual(dialog.result(), 0)
+        self.assertEqual(dialog.angles_rad, self.window.angles_rad)
+
+    def test_trajectory_playback_updates_pose_and_restores_controls(self):
+        dialog = self.window.trajectory_dialog
+        dialog.clear()
+        self.addCleanup(dialog.clear)
+        self.set_joint("base_yaw", 90)
+        dialog.capture_button.click()
+        self.set_joint("base_yaw", 45)
+        dialog.capture_button.click()
+        self.window.home_button.click()
+
+        with patch.object(dialog, "clock") as clock:
+            clock.elapsed.return_value = 0
+            dialog.play_button.click()
+            self.assertFalse(self.window.home_button.isEnabled())
+            clock.elapsed.return_value = 1000
+            dialog._tick()
+            self.assertAlmostEqual(self.window.angles_rad[0], radians(45))
+            clock.elapsed.return_value = 3500
+            dialog._tick()
+
+        self.assertAlmostEqual(self.window.angles_rad[0], radians(45))
+        self.assertFalse(dialog.timer.isActive())
+        self.assertTrue(self.window.home_button.isEnabled())
+
     def test_editing_forearm_moves_its_endpoint_and_tcp(self):
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest

@@ -2,7 +2,22 @@
 
 Robot Arm Studio mô phỏng cánh tay bốn trục gồm đế xoay, vai, khuỷu và cổ tay gập. Hai mẫu tích hợp dùng chung lõi động học thuận để đặt từng khâu trong khung nhìn 3D và hiển thị tọa độ đầu công tác (TCP).
 
-## Cài đặt và chạy giao diện
+## Cài bản phát hành 0.2.0
+
+Cài từ file wheel bằng Python 3.11 trở lên. Máy cần môi trường đồ họa hỗ trợ OpenGL và kết nối để pip tải các phụ thuộc.
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install "./dist/robot_arm_studio-0.2.0-py3-none-any.whl[desktop]"
+robot-arm-studio
+```
+
+Nếu đã tải wheel riêng, thay đường dẫn trong lệnh cài bằng đường dẫn tới file. Trên Windows PowerShell, dùng `.\.venv\Scripts\Activate.ps1` để kích hoạt môi trường. Cũng có thể chạy bằng `python -m robot_arm_studio`.
+
+Từ thư mục mã nguồn, tạo lại wheel và gói mã nguồn bằng `python -m pip install build` rồi `python -m build`. Kết quả nằm trong `dist/`.
+
+## Chạy từ mã nguồn
 
 Cần Python 3.11 trở lên và môi trường đồ họa có OpenGL. Chạy từ thư mục dự án.
 
@@ -16,6 +31,20 @@ python -m robot_arm_studio
 Trên Windows PowerShell, dùng `.\.venv\Scripts\Activate.ps1` để kích hoạt môi trường.
 
 Chọn **Cánh tay nhỏ** hoặc **Tầm với dài**, sau đó dùng bốn thanh trượt để điều khiển các khớp. Nhập chiều dài cẳng tay theo mm và nhấn Enter để cập nhật hình 3D và tọa độ TCP. Kéo chuột trong khung nhìn để xoay và cuộn để thu phóng. **Về tư thế gốc** đưa bốn góc lệnh về 0° và **Đặt lại góc nhìn** đưa camera về góc mặc định. Hệ trục gốc đế dùng mũi tên dài, hệ trục TCP dùng mũi tên ngắn tại đầu công tác. X có màu đỏ, Y màu lục và Z màu lam.
+
+### Đi tới tọa độ TCP
+
+Bấm **Đi tới tọa độ TCP…**, nhập X, Y, Z theo mm trong hệ trục gốc đế rồi bấm **Áp dụng**. Ứng dụng tìm góc lệnh trong giới hạn của từng khớp, ưu tiên thử từ tư thế hiện tại. Khi tìm được nghiệm, mô hình 3D, các thanh trượt và tọa độ TCP cập nhật cùng nhau. Hướng TCP phụ thuộc vào nghiệm tìm được.
+
+Bộ giải số nhắm đến sai số vị trí tối đa 0,05 mm. Nếu không tìm được nghiệm trong giới hạn khớp, hộp thoại giữ tọa độ đã nhập để bạn sửa và giữ nguyên tư thế đang mô phỏng.
+
+### Lập và phát quỹ đạo
+
+1. Mở **Quỹ đạo…**. Giữ cửa sổ này mở và dùng thanh trượt hoặc **Đi tới tọa độ TCP…** để đặt robot vào tư thế mong muốn.
+2. Bấm **Ghi tư thế hiện tại** cho từng điểm theo thứ tự muốn chạy. Có thể chọn một điểm trong danh sách để xóa.
+3. Chọn tốc độ tối đa của mỗi khớp theo °/s và bấm **Phát**. Robot đi từ tư thế hiện tại qua các điểm theo thứ tự đã ghi. Bấm **Dừng** để giữ tư thế đang mô phỏng.
+
+Mỗi đoạn nội suy tuyến tính theo góc khớp, vì vậy đường đi của TCP trong không gian có thể cong. Danh sách điểm chỉ tồn tại trong phiên hiện tại và được xóa khi thay dự án hoặc cấu hình robot. File dự án vẫn lưu tư thế hiện tại.
 
 ### Tạo và lưu dự án
 

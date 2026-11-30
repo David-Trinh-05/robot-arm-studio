@@ -4,11 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "robot-arm-studio"
-version = "0.1.0"
+version = "0.2.0"
 description = "Desktop simulation for a configurable four-axis robot arm"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26"]
+
+[project.gui-scripts]
+robot-arm-studio = "robot_arm_studio.__main__:main"
 
 [project.optional-dependencies]
 desktop = ["PySide6-Essentials>=6.8", "pyvista>=0.46", "pyvistaqt>=0.11"]

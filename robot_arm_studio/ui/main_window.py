@@ -32,6 +32,8 @@ from ..storage import Project, ProjectError, load_project, save_project
 from .configuration import JOINTS, PRESETS, RobotConfigDialog
 from .scene import RobotScene
 from .style import STYLESHEET
+from .tcp_target import TcpTargetDialog
+from .trajectory import TrajectoryDialog
 
 _SLIDER_STEPS = 3600
 _PROJECT_FILTER = "Dự án Robot Arm Studio (*.json);;Tất cả các file (*)"
@@ -84,6 +86,7 @@ class MainWindow(QMainWindow):
         self.project_name.setMaximumWidth(240)
         header.addWidget(self.project_name)
         header.addStretch()
+        self.project_shortcuts = []
         for caption, shortcut, handler in (
             ("Mới…", QKeySequence.StandardKey.New, self._new_project),
             ("Mở…", QKeySequence.StandardKey.Open, self._open_project),
@@ -93,7 +96,9 @@ class MainWindow(QMainWindow):
             button = QPushButton(caption)
             button.clicked.connect(handler)
             header.addWidget(button)
-            QShortcut(QKeySequence(shortcut), self, activated=handler)
+            self.project_shortcuts.append(
+                QShortcut(QKeySequence(shortcut), self, activated=handler)
+            )
         root.addLayout(header)
 
         body = QHBoxLayout()
@@ -102,6 +107,10 @@ class MainWindow(QMainWindow):
         body.addWidget(self._build_robot_panel())
         body.addWidget(self._build_view(), 1)
         body.addWidget(self._build_controls())
+
+        self.trajectory_dialog = TrajectoryDialog(self)
+        self.trajectory_dialog.angles_changed.connect(self._apply_joint_pose)
+        self.trajectory_dialog.playing_changed.connect(self._set_playing)
 
         self.preset.currentIndexChanged.connect(self._load_preset)
         self.forearm_length.valueChanged.connect(self._resize_forearm)
@@ -217,6 +226,12 @@ class MainWindow(QMainWindow):
             self.tcp_values.append(value)
             coordinates.addWidget(value, row, 1)
         layout.addLayout(coordinates)
+        self.tcp_target_button = QPushButton("Đi tới tọa độ TCP…")
+        self.tcp_target_button.clicked.connect(self._move_tcp)
+        layout.addWidget(self.tcp_target_button)
+        self.trajectory_button = QPushButton("Quỹ đạo…")
+        self.trajectory_button.clicked.connect(self._show_trajectory)
+        layout.addWidget(self.trajectory_button)
         return panel
 
     def _load_preset(self, index):
@@ -224,6 +239,7 @@ class MainWindow(QMainWindow):
         self._show_project(Project(robot, _home_angles(robot)), self.project_path, True)
 
     def _show_project(self, project, path, dirty, *, reset_view=True):
+        self.trajectory_dialog.clear()
         self.robot = project.robot
         self.angles_rad = project.joint_angles_rad
         self.project_path = path
@@ -274,6 +290,25 @@ class MainWindow(QMainWindow):
 
     def _go_home(self):
         self._set_angles(_home_angles(self.robot))
+        self._sync_sliders()
+
+    def _move_tcp(self):
+        dialog = TcpTargetDialog(self, self.robot, self.angles_rad)
+        if dialog.exec():
+            self._apply_joint_pose(dialog.angles_rad)
+
+    def _show_trajectory(self):
+        self.trajectory_dialog.show()
+        self.trajectory_dialog.raise_()
+        self.trajectory_dialog.activateWindow()
+
+    def _set_playing(self, playing):
+        self.centralWidget().setEnabled(not playing)
+        for shortcut in self.project_shortcuts:
+            shortcut.setEnabled(not playing)
+
+    def _apply_joint_pose(self, angles):
+        self._set_angles(angles)
         self._sync_sliders()
 
     def _set_angles(self, angles):
@@ -401,6 +436,7 @@ class MainWindow(QMainWindow):
         return True
 
     def closeEvent(self, event):
+        self.trajectory_dialog.stop()
         if not self._confirm_replace():
             event.ignore()
             return

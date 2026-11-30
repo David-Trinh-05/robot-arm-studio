@@ -8,7 +8,7 @@ def main() -> int:
         if error.name not in {"PySide6", "pyvista", "pyvistaqt"}:
             raise
         raise SystemExit(
-            "Cài phụ thuộc giao diện với python -m pip install '.[desktop]'"
+            "Cài lại Robot Arm Studio với tùy chọn [desktop]. Xem hướng dẫn trong README."
         ) from error
     return run()
 
