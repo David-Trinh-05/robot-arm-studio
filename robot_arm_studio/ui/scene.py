@@ -5,7 +5,7 @@ import os
 import numpy as np
 import pyvista as pv
 
-from ..core import RobotConfig, RobotPose
+from ..core import RobotConfig, RobotPose, forward_kinematics
 
 os.environ["QT_API"] = "pyside6"
 from pyvistaqt import QtInteractor
@@ -50,6 +50,33 @@ class RobotScene(QtInteractor):
         self.tcp_marker = self._add(pv.Sphere(radius=0.009), "#FFD18A")
         self._add_axes(0.23)
         self.tcp_axes = self._add_axes(0.07)
+
+    def preview_program(self, robot, start, waypoints, selected):
+        self.remove_actor("program-path", render=False)
+        self.remove_actor("program-selection", render=False)
+        positions = []
+        marker = None
+        previous = start
+        for index, point in enumerate(waypoints):
+            try:
+                endpoint = forward_kinematics(robot, point.angles_rad).tcp[:3, 3]
+            except ValueError:
+                # Playback rejects the whole program if any stored command is invalid.
+                positions.clear()
+                break
+            if index == selected:
+                marker = endpoint
+            for angles in np.linspace(previous, point.angles_rad, 33):
+                positions.append(forward_kinematics(robot, angles).tcp[:3, 3])
+            previous = point.angles_rad
+        if positions:
+            self.add_mesh(pv.lines_from_points(np.asarray(positions)), name="program-path",
+                          color="#F5CF70", line_width=3, lighting=False,
+                          pickable=False, reset_camera=False, render=False)
+        if marker is not None:
+            self.add_mesh(pv.Sphere(radius=0.012, center=marker), name="program-selection",
+                          color="#EE73CC", pickable=False, reset_camera=False, render=False)
+        self.render()
 
     def _add(self, mesh, color, **options):
         return self.add_mesh(

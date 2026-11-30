@@ -1,0 +1,30 @@
+{
+  "productName": "Robot Arm Studio",
+  "version": "0.3.0",
+  "identifier": "studio.robotarm.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Robot Arm Studio",
+        "width": 1320,
+        "height": 840,
+        "minWidth": 840,
+        "minHeight": 650
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "nsis"],
+    "icon": ["icons/icon.png", "icons/icon.ico"]
+  }
+}

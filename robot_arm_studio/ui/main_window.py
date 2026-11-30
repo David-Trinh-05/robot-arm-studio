@@ -109,6 +109,8 @@ class MainWindow(QMainWindow):
         body.addWidget(self._build_controls())
 
         self.trajectory_dialog = TrajectoryDialog(self)
+        self.trajectory_dialog.program_changed.connect(self._program_changed)
+        self.trajectory_dialog.points.currentRowChanged.connect(self._preview_program)
         self.trajectory_dialog.angles_changed.connect(self._apply_joint_pose)
         self.trajectory_dialog.playing_changed.connect(self._set_playing)
 
@@ -236,13 +238,14 @@ class MainWindow(QMainWindow):
 
     def _load_preset(self, index):
         _, robot = PRESETS[index]
-        self._show_project(Project(robot, _home_angles(robot)), self.project_path, True)
+        self._show_project(Project(robot, _home_angles(robot), self.trajectory_dialog.program()), self.project_path, True)
 
     def _show_project(self, project, path, dirty, *, reset_view=True):
-        self.trajectory_dialog.clear()
         self.robot = project.robot
         self.angles_rad = project.joint_angles_rad
         self.project_path = path
+        self.trajectory_dialog.load_program(project.program)
+        self._preview_program()
         preset_index = next(
             (index for index, (_, robot) in enumerate(PRESETS) if robot == self.robot),
             len(PRESETS),
@@ -307,6 +310,19 @@ class MainWindow(QMainWindow):
         for shortcut in self.project_shortcuts:
             shortcut.setEnabled(not playing)
 
+        if not playing:
+            self._preview_program()
+
+    def _program_changed(self):
+        self._set_dirty(True)
+        self._preview_program()
+
+    def _preview_program(self):
+        dialog = self.trajectory_dialog
+        if not dialog.timer.isActive():
+            self.scene.preview_program(self.robot, self.angles_rad, dialog.waypoints,
+                                       dialog.points.currentRow())
+
     def _apply_joint_pose(self, angles):
         self._set_angles(angles)
         self._sync_sliders()
@@ -315,12 +331,13 @@ class MainWindow(QMainWindow):
         if angles != self.angles_rad:
             self.angles_rad = angles
             self._update_pose()
+            self._preview_program()
             self._set_dirty(True)
 
     def _resize_forearm(self, length_mm):
         robot = replace(self.robot, forearm_length_m=length_mm / 1000)
         self._show_project(
-            Project(robot, self.angles_rad), self.project_path, True, reset_view=False
+            Project(robot, self.angles_rad, self.trajectory_dialog.program()), self.project_path, True, reset_view=False
         )
 
     def _update_pose(self):
@@ -376,7 +393,7 @@ class MainWindow(QMainWindow):
                 min(max(angle, joint.min_rad), joint.max_rad)
                 for joint, angle in zip(joints, self.angles_rad)
             )
-            self._show_project(Project(robot, angles), self.project_path, True)
+            self._show_project(Project(robot, angles, self.trajectory_dialog.program()), self.project_path, True)
 
     def _open_project(self):
         name, _ = QFileDialog.getOpenFileName(self, "Mở dự án", "", _PROJECT_FILTER)
@@ -427,7 +444,7 @@ class MainWindow(QMainWindow):
 
     def _write_project(self, path):
         try:
-            save_project(path, Project(self.robot, self.angles_rad))
+            save_project(path, Project(self.robot, self.angles_rad, self.trajectory_dialog.program()))
         except (OSError, ProjectError) as error:
             QMessageBox.critical(self, "Không lưu được dự án", str(error))
             return False

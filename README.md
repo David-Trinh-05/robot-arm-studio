@@ -2,14 +2,27 @@
 
 Robot Arm Studio mô phỏng cánh tay bốn trục gồm đế xoay, vai, khuỷu và cổ tay gập. Hai mẫu tích hợp dùng chung lõi động học thuận để đặt từng khâu trong khung nhìn 3D và hiển thị tọa độ đầu công tác (TCP).
 
-## Cài bản phát hành 0.2.0
+## Bản chạy độc lập trên Ubuntu và Windows
+
+Giải nén toàn bộ gói và giữ thư mục `_internal` cạnh file chạy. Trên Ubuntu 24.04 x64, chạy `./RobotArmStudio/RobotArmStudio`. Trên Windows x64, mở `RobotArmStudio.exe` trong thư mục `RobotArmStudio`. Gói đã kèm Python và các thư viện của ứng dụng. Máy vẫn cần môi trường đồ họa và trình điều khiển hỗ trợ OpenGL.
+
+Để tự đóng gói, chạy các lệnh sau trong môi trường Python 3.12 riêng trên hệ điều hành đích. PyInstaller dùng hệ điều hành đang chạy để tạo file thực thi.
+
+```sh
+python -m pip install ".[desktop,bundle]"
+python -m PyInstaller --noconfirm --clean --onedir --windowed --name RobotArmStudio --paths . packaging/launcher.py
+```
+
+Thư mục `dist/RobotArmStudio` chứa bản chạy độc lập. Workflow **Build desktop apps** trên GitHub Actions đóng gói cho cả Ubuntu và Windows và cung cấp file nén trong mục **Artifacts** của lần chạy.
+
+## Cài bản phát hành 0.3.0
 
 Cài từ file wheel bằng Python 3.11 trở lên. Máy cần môi trường đồ họa hỗ trợ OpenGL và kết nối để pip tải các phụ thuộc.
 
 ```sh
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install "./dist/robot_arm_studio-0.2.0-py3-none-any.whl[desktop]"
+python -m pip install "./dist/robot_arm_studio-0.3.0-py3-none-any.whl[desktop]"
 robot-arm-studio
 ```
 
@@ -44,7 +57,7 @@ Bộ giải số nhắm đến sai số vị trí tối đa 0,05 mm. Nếu khôn
 2. Bấm **Ghi tư thế hiện tại** cho từng điểm theo thứ tự muốn chạy. Có thể chọn một điểm trong danh sách để xóa.
 3. Chọn tốc độ tối đa của mỗi khớp theo °/s và bấm **Phát**. Robot đi từ tư thế hiện tại qua các điểm theo thứ tự đã ghi. Bấm **Dừng** để giữ tư thế đang mô phỏng.
 
-Mỗi đoạn nội suy tuyến tính theo góc khớp, vì vậy đường đi của TCP trong không gian có thể cong. Danh sách điểm chỉ tồn tại trong phiên hiện tại và được xóa khi thay dự án hoặc cấu hình robot. File dự án vẫn lưu tư thế hiện tại.
+Mỗi đoạn nội suy tuyến tính theo góc khớp, vì vậy đường đi của TCP trong không gian có thể cong. Đường vàng cho xem trước đường TCP từ tư thế hiện tại qua các điểm. Điểm đang chọn có màu hồng. Dùng **Đổi tên**, **Cập nhật tư thế**, **Lên** và **Xuống** để chỉnh chương trình. Lưu dự án để giữ tên, thứ tự, góc khớp và tốc độ phát. Khi đổi cấu hình, các điểm giữ góc đã dạy; danh sách đánh dấu điểm vượt giới hạn để bạn sửa trước khi phát.
 
 ### Tạo và lưu dự án
 
@@ -52,7 +65,7 @@ Mỗi đoạn nội suy tuyến tính theo góc khớp, vì vậy đường đi 
 2. Dùng bốn thanh trượt để kiểm tra cấu hình. Với khớp có khoảng góc loại trừ 0°, **Về tư thế gốc** dùng giới hạn gần 0° nhất. Khớp có hai giới hạn bằng nhau giữ cố định tại góc đó.
 3. Bấm **Lưu** hoặc **Lưu thành…**, chọn file `.json`. **Mở…** khôi phục cấu hình và góc đã lưu để dựng lại robot và TCP. Dấu `*` cạnh tên dự án báo có thay đổi chưa lưu.
 
-JSON có `schema_version: 1` và lưu theo mét, radian. `robot` chứa cấu hình. Trong `state`, `joint_angles_rad` lưu góc lệnh theo thứ tự đế, vai, khuỷu, cổ tay. `cartesian_pose` lưu vị trí và ma trận quay TCP, còn `source` ghi `simulation`. Khi mở file, app đối chiếu tư thế đã lưu với kết quả động học thuận trước khi thay dự án đang mở. Khi lưu đè, app ghi xong file tạm trong cùng thư mục rồi thay file đích.
+Ứng dụng đọc được dự án phiên bản 1 với chương trình trống. JSON mới có `schema_version: 2` và lưu theo mét, radian. `robot` chứa cấu hình. Trong `state`, `joint_angles_rad` lưu góc lệnh theo thứ tự đế, vai, khuỷu, cổ tay. `cartesian_pose` lưu vị trí và ma trận quay TCP, còn `source` ghi `simulation`. Khi mở file, app đối chiếu tư thế đã lưu với kết quả động học thuận trước khi thay dự án đang mở. Khi lưu đè, app ghi xong file tạm trong cùng thư mục rồi thay file đích.
 
 ### Kiểm tra
 
@@ -94,3 +107,11 @@ from robot_arm_studio.core import COMPACT_ARM
 
 robot = replace(COMPACT_ARM, elbow=replace(COMPACT_ARM.elbow, direction=-1))
 ```
+
+## Giao diện Studio dùng React và Tauri
+
+Trong thư mục `desktop`, chạy `npm ci` rồi `npm run tauri dev` để mở bàn mô phỏng. Giao diện dùng TypeScript, React, Vite, Tailwind CSS và Three.js. Rust xử lý lệnh lưu tệp trên desktop. Cần Node.js 22.12+ hoặc 20.19+, Rust và các công cụ phát triển Tauri của hệ điều hành.
+
+Trên Ubuntu, dùng `npm run tauri build -- --bundles deb`. Trên Windows, dùng `npm run tauri build -- --bundles nsis`. Gói cài đặt nằm trong `src-tauri/target/release/bundle/` trên máy build.
+
+Workspace mới có hai mẫu robot, điều khiển khớp, tọa độ TCP, ghi và chỉnh sửa điểm, xem đường đi, phát chương trình và lưu/mở phiên `.studio.json`. Các dự án JSON của giao diện Python, cấu hình khớp tùy chỉnh và động học nghịch hiện được hỗ trợ trong ứng dụng Python.

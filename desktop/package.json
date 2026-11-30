@@ -1,0 +1,29 @@
+{
+  "name": "robot-arm-studio-desktop",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19",
+    "three": "^0.180.0",
+    "lucide-react": "^0.468.0",
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "@types/three": "^0.180.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "vite": "^7",
+    "@vitejs/plugin-react": "^5",
+    "@tailwindcss/vite": "^4",
+    "tailwindcss": "^4",
+    "@tauri-apps/cli": "^2"
+  }
+}

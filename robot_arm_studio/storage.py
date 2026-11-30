@@ -11,16 +11,29 @@ import numpy as np
 
 from .core import JointConfig, RobotConfig, ToolConfig, forward_kinematics
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 STATE_SOURCE = "simulation"
 _JOINT_NAMES = ("base_yaw", "shoulder", "elbow", "wrist")
 _DIMENSIONS = ("base_height_m", "upper_arm_length_m", "forearm_length_m", "wrist_length_m")
 
 
 @dataclass(frozen=True)
+class Waypoint:
+    name: str
+    angles_rad: tuple[float, float, float, float]
+
+
+@dataclass(frozen=True)
+class Program:
+    points: tuple[Waypoint, ...] = ()
+    speed_deg_s: float = 45.0
+
+
+@dataclass(frozen=True)
 class Project:
     robot: RobotConfig
     joint_angles_rad: tuple[float, float, float, float]
+    program: Program = Program()
 
 
 class ProjectError(ValueError):
@@ -109,10 +122,30 @@ def _compute_tcp(project):
     return tcp
 
 
+def _read_program(value):
+    data = _object(value, "program")
+    speed = _number(_field(data, "speed_deg_s", "program"), "program.speed_deg_s")
+    if not 0.1 <= speed <= 360:
+        raise ProjectError("program.speed_deg_s ngoài giới hạn 0,1–360.")
+    rows = _field(data, "points", "program")
+    if not isinstance(rows, list):
+        raise ProjectError("program.points cần là danh sách.")
+    points = []
+    for i, row in enumerate(rows):
+        path = f"program.points[{i}]"
+        row = _object(row, path)
+        name = _field(row, "name", path)
+        if not isinstance(name, str) or not name.strip():
+            raise ProjectError(f"{path}.name cần có tên điểm.")
+        angles = _vector(_field(row, "angles_rad", path), 4, f"{path}.angles_rad")
+        points.append(Waypoint(name, angles))
+    return Program(tuple(points), speed)
+
+
 def _read_project(document):
     root = _object(document, "Dự án")
     version = _field(root, "schema_version", "Dự án")
-    if type(version) is not int or version != SCHEMA_VERSION:
+    if type(version) is not int or version not in (1, SCHEMA_VERSION):
         raise ProjectError(f"schema_version {version!r} chưa được hỗ trợ.")
 
     robot = _read_robot(_field(root, "robot", "Dự án"))
@@ -120,7 +153,8 @@ def _read_project(document):
     if _field(state, "source", "state") != STATE_SOURCE:
         raise ProjectError("state.source cần là simulation.")
     angles = _vector(_field(state, "joint_angles_rad", "state"), 4, "state.joint_angles_rad")
-    project = Project(robot, angles)
+    program = Program() if version == 1 else _read_program(_field(root, "program", "Dự án"))
+    project = Project(robot, angles, program)
     tcp = _compute_tcp(project)
 
     path = "state.cartesian_pose"
@@ -161,6 +195,7 @@ def save_project(path: Path, project: Project) -> None:
     document = {
         "schema_version": SCHEMA_VERSION,
         "robot": asdict(project.robot),
+        "program": asdict(project.program),
         "state": {
             "source": STATE_SOURCE,
             "joint_angles_rad": project.joint_angles_rad,

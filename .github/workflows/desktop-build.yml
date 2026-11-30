@@ -1,0 +1,58 @@
+name: Build desktop apps
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/desktop-build.yml"
+      - "packaging/**"
+      - "pyproject.toml"
+      - "robot_arm_studio/**"
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            artifact: RobotArmStudio-Ubuntu-24.04-x64
+            executable: ./dist/RobotArmStudio/RobotArmStudio
+          - os: windows-2022
+            artifact: RobotArmStudio-Windows-x64
+            executable: ./dist/RobotArmStudio/RobotArmStudio.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0
+      - run: python -m pip install '.[desktop,bundle]'
+      - run: python -m unittest discover -s tests -v
+      - name: Build standalone bundle
+        run: python -m PyInstaller --noconfirm --clean --onedir --windowed --name RobotArmStudio --paths . packaging/launcher.py
+      - name: Check imports from the built executable
+        env:
+          BUNDLE_EXECUTABLE: ${{ matrix.executable }}
+        run: python -c "import os, subprocess; subprocess.run([os.environ['BUNDLE_EXECUTABLE'], '--check-install'], check=True, timeout=60)"
+      - name: Archive the executable with its runtime
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            python -m zipfile -c "${{ matrix.artifact }}.zip" dist/RobotArmStudio
+          else
+            tar -C dist -czf "${{ matrix.artifact }}.tar.gz" RobotArmStudio
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: RobotArmStudio-*x64.*
+          if-no-files-found: error

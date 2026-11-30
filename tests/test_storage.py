@@ -32,16 +32,23 @@ class ProjectStorageTests(unittest.TestCase):
     def test_round_trip_preserves_config_and_angles_and_stores_cartesian_snapshot(self):
         self.assertEqual(load_project(self.path), self.project)
         document = self.read_document()
-        self.assertEqual(document["schema_version"], 1)
+        self.assertEqual(document["schema_version"], 2)
         state = document["state"]
         self.assertEqual(state["source"], "simulation")
         tcp = forward_kinematics(self.project.robot, self.project.joint_angles_rad).tcp
         assert_allclose(state["cartesian_pose"]["translation_m"], tcp[:3, 3])
         assert_allclose(state["cartesian_pose"]["rotation_matrix"], tcp[:3, :3])
 
+    def test_old_file_loads_with_empty_program(self):
+        document = self.read_document()
+        document["schema_version"] = 1
+        del document["program"]
+        self.path.write_text(json.dumps(document), encoding="utf-8")
+        self.assertEqual(load_project(self.path), self.project)
+
     def test_rejects_invalid_data_with_field_name(self):
         edits = (
-            (("schema_version",), 2, "schema_version"),
+            (("schema_version",), 3, "schema_version"),
             (("state", "source"), "hardware", "state.source"),
             (("state", "joint_angles_rad"), [0, 1, 2], "state.joint_angles_rad"),
             (("state", "joint_angles_rad"), [99, 0, 0, 0], "base_yaw"),

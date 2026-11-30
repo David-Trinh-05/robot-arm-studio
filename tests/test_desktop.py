@@ -127,6 +127,39 @@ class DesktopTests(unittest.TestCase):
         self.assertFalse(dialog.timer.isActive())
         self.assertTrue(self.window.home_button.isEnabled())
 
+    def test_six_point_program_survives_edits_save_and_reopen(self):
+        from robot_arm_studio.storage import load_project
+
+        window = self.window
+        dialog = window.trajectory_dialog
+        dialog.clear()
+        for angle in (0, 15, 30, 45, 60, 90):
+            self.set_joint("base_yaw", angle)
+            dialog.capture_button.click()
+        with patch("robot_arm_studio.ui.trajectory.QInputDialog.getText",
+                   return_value=("Tiếp cận", True)):
+            dialog.edit_buttons[0].click()
+        dialog.edit_buttons[2].click()
+        self.set_joint("base_yaw", 75)
+        dialog.edit_buttons[1].click()
+        dialog.speed.setValue(32.5)
+        expected = dialog.program()
+        self.assertEqual(expected.points[4].name, "Tiếp cận")
+        self.assertEqual(expected.points[4].angles_rad, window.angles_rad)
+        self.assertIn("program-path", window.scene.actors)
+        self.assertIn("program-selection", window.scene.actors)
+        window.forearm_length.setValue(160)
+        self.assertEqual(dialog.program(), expected)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "program.json"
+            self.assertTrue(window._write_project(path))
+            dialog.remove_button.click()
+            self.assertTrue(window.dirty)
+            window._show_project(load_project(path), path, False)
+            self.assertEqual(dialog.program(), expected)
+            self.assertFalse(window.dirty)
+        dialog.clear()
+
     def test_editing_forearm_moves_its_endpoint_and_tcp(self):
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
