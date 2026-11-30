@@ -1,7 +1,7 @@
 """Configuration for a serial base, shoulder, elbow and wrist arm."""
 
 from dataclasses import dataclass
-from math import hypot, isfinite
+from math import hypot, isclose, isfinite, ulp
 
 Vector3 = tuple[float, float, float]
 
@@ -22,12 +22,17 @@ class JointConfig:
         scale = max(abs(value) for value in self.axis)
         if scale == 0:
             raise ValueError("Joint axis must be nonzero")
-        x, y, z = (value / scale for value in self.axis)
-        length = hypot(x, y, z)
-        object.__setattr__(self, "axis", (x / length, y / length, z / length))
+        axis = tuple(self.axis)
+        # Retain unit axes on a second construction, including a JSON round trip.
+        if not isclose(hypot(*axis), 1.0, rel_tol=0.0, abs_tol=2 * ulp(1.0)):
+            x, y, z = (value / scale for value in axis)
+            length = hypot(x, y, z)
+            axis = (x / length, y / length, z / length)
+        object.__setattr__(self, "axis", axis)
 
         if self.direction not in (-1, 1):
             raise ValueError("Joint direction must be -1 or +1")
+        object.__setattr__(self, "direction", int(self.direction))
         if not all(isfinite(value) for value in (self.min_rad, self.max_rad)):
             raise ValueError("Joint limits must be finite")
         if self.min_rad > self.max_rad:

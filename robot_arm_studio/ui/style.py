@@ -6,6 +6,24 @@ QWidget#workspace {
     color: #DFE8EF;
     font-size: 13px;
 }
+QDialog#configDialog, QMessageBox {
+    background: #19232F;
+    color: #DFE8EF;
+}
+QDialog#configDialog QTabWidget::pane {
+    border: 1px solid #394B5D;
+    background: #19232F;
+}
+QDialog#configDialog QTabBar::tab {
+    color: #A7B8C8;
+    background: #151E28;
+    border: 1px solid #394B5D;
+    padding: 7px 12px;
+}
+QDialog#configDialog QTabBar::tab:selected {
+    color: #EDF4F8;
+    background: #263747;
+}
 QFrame#panel {
     background: #19232F;
     border: 1px solid #2C3948;
@@ -20,6 +38,7 @@ QLabel[role="value"] { color: #85E1CC; font-size: 15px; font-weight: 700; }
 QLabel[role="X"] { color: #FF8390; font-weight: 700; }
 QLabel[role="Y"] { color: #7BE0A3; font-weight: 700; }
 QLabel[role="Z"] { color: #8AC0FF; font-weight: 700; }
+QLabel[role="error"] { color: #FFABB3; }
 QTreeWidget, QComboBox, QDoubleSpinBox, QPushButton {
     color: #E2EAF1;
     background: #212E3B;
@@ -27,6 +46,14 @@ QTreeWidget, QComboBox, QDoubleSpinBox, QPushButton {
     border-radius: 5px;
 }
 QComboBox, QDoubleSpinBox, QPushButton { min-height: 25px; padding: 4px 7px; }
+QDialog#configDialog QLineEdit {
+    color: #E2EAF1;
+    background: #212E3B;
+    border: 1px solid #394B5D;
+    border-radius: 5px;
+    padding: 6px 8px;
+}
+QDialog#configDialog QLineEdit:focus { border-color: #83D5C5; }
 QComboBox QAbstractItemView {
     background: #212E3B;
     color: #E2EAF1;

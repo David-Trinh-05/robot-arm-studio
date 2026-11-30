@@ -17,6 +17,14 @@ Trên Windows PowerShell, dùng `.\.venv\Scripts\Activate.ps1` để kích hoạ
 
 Chọn **Cánh tay nhỏ** hoặc **Tầm với dài**, sau đó dùng bốn thanh trượt để điều khiển các khớp. Nhập chiều dài cẳng tay theo mm và nhấn Enter để cập nhật hình 3D và tọa độ TCP. Kéo chuột trong khung nhìn để xoay và cuộn để thu phóng. **Về tư thế gốc** đưa bốn góc lệnh về 0° và **Đặt lại góc nhìn** đưa camera về góc mặc định. Hệ trục gốc đế dùng mũi tên dài, hệ trục TCP dùng mũi tên ngắn tại đầu công tác. X có màu đỏ, Y màu lục và Z màu lam.
 
+### Tạo và lưu dự án
+
+1. Bấm **Mới…**, chọn một mẫu rồi nhập kích thước, vị trí và hướng TCP. Thẻ **Các khớp** cho chỉnh trục quay, chiều lệnh, độ lệch gốc và giới hạn góc của từng khớp. Dùng **Chỉnh cấu hình…** để sửa robot của dự án đang mở.
+2. Dùng bốn thanh trượt để kiểm tra cấu hình. Với khớp có khoảng góc loại trừ 0°, **Về tư thế gốc** dùng giới hạn gần 0° nhất. Khớp có hai giới hạn bằng nhau giữ cố định tại góc đó.
+3. Bấm **Lưu** hoặc **Lưu thành…**, chọn file `.json`. **Mở…** khôi phục cấu hình và góc đã lưu để dựng lại robot và TCP. Dấu `*` cạnh tên dự án báo có thay đổi chưa lưu.
+
+JSON có `schema_version: 1` và lưu theo mét, radian. `robot` chứa cấu hình. Trong `state`, `joint_angles_rad` lưu góc lệnh theo thứ tự đế, vai, khuỷu, cổ tay. `cartesian_pose` lưu vị trí và ma trận quay TCP, còn `source` ghi `simulation`. Khi mở file, app đối chiếu tư thế đã lưu với kết quả động học thuận trước khi thay dự án đang mở. Khi lưu đè, app ghi xong file tạm trong cùng thư mục rồi thay file đích.
+
 ### Kiểm tra
 
 ```sh
