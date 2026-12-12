@@ -1,23 +1,25 @@
 # Robot Arm Studio
 
-Robot Arm Studio mô phỏng cánh tay bốn trục gồm đế xoay, vai, khuỷu và cổ tay gập. Hai mẫu tích hợp dùng chung lõi động học thuận để đặt từng khâu trong khung nhìn 3D và hiển thị tọa độ đầu công tác (TCP).
+Robot Arm Studio simulates a four-axis robot arm made of a rotating base, shoulder, elbow and wrist flexion. Two built-in models share one forward-kinematics core that places each link in a 3D view and shows the tool centre point (TCP) coordinates.
 
-## Bản chạy độc lập trên Ubuntu và Windows
+The interface of the Python desktop app is in Vietnamese. Button names below are given in English, with the on-screen Vietnamese label in parentheses the first time it appears.
 
-Giải nén toàn bộ gói và giữ thư mục `_internal` cạnh file chạy. Trên Ubuntu 24.04 x64, chạy `./RobotArmStudio/RobotArmStudio`. Trên Windows x64, mở `RobotArmStudio.exe` trong thư mục `RobotArmStudio`. Gói đã kèm Python và các thư viện của ứng dụng. Máy vẫn cần môi trường đồ họa và trình điều khiển hỗ trợ OpenGL.
+## Standalone build for Ubuntu and Windows
 
-Để tự đóng gói, chạy các lệnh sau trong môi trường Python 3.12 riêng trên hệ điều hành đích. PyInstaller dùng hệ điều hành đang chạy để tạo file thực thi.
+Extract the whole package and keep the `_internal` folder next to the executable. On Ubuntu 24.04 x64, run `./RobotArmStudio/RobotArmStudio`. On Windows x64, open `RobotArmStudio.exe` in the `RobotArmStudio` folder. The package bundles Python and the app's libraries. The machine still needs a graphical environment and an OpenGL-capable driver.
+
+To build it yourself, run the following in a separate Python 3.12 environment on the target operating system. PyInstaller builds an executable for the operating system it runs on.
 
 ```sh
 python -m pip install ".[desktop,bundle]"
 python -m PyInstaller --noconfirm --clean --onedir --windowed --name RobotArmStudio --paths . packaging/launcher.py
 ```
 
-Thư mục `dist/RobotArmStudio` chứa bản chạy độc lập. Workflow **Build desktop apps** trên GitHub Actions đóng gói cho cả Ubuntu và Windows và cung cấp file nén trong mục **Artifacts** của lần chạy.
+The `dist/RobotArmStudio` folder holds the standalone build. The **Build desktop apps** GitHub Actions workflow packages the app for both Ubuntu and Windows and provides the archives under **Artifacts** of the run.
 
-## Cài bản phát hành 0.3.0
+## Install release 0.3.0
 
-Cài từ file wheel bằng Python 3.11 trở lên. Máy cần môi trường đồ họa hỗ trợ OpenGL và kết nối để pip tải các phụ thuộc.
+Install from the wheel file with Python 3.11 or newer. The machine needs a graphical environment with OpenGL support and a connection so pip can download the dependencies.
 
 ```sh
 python -m venv .venv
@@ -26,13 +28,13 @@ python -m pip install "./dist/robot_arm_studio-0.3.0-py3-none-any.whl[desktop]"
 robot-arm-studio
 ```
 
-Nếu đã tải wheel riêng, thay đường dẫn trong lệnh cài bằng đường dẫn tới file. Trên Windows PowerShell, dùng `.\.venv\Scripts\Activate.ps1` để kích hoạt môi trường. Cũng có thể chạy bằng `python -m robot_arm_studio`.
+If you downloaded the wheel separately, replace the path in the install command with the path to the file. On Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`. You can also run the app with `python -m robot_arm_studio`.
 
-Từ thư mục mã nguồn, tạo lại wheel và gói mã nguồn bằng `python -m pip install build` rồi `python -m build`. Kết quả nằm trong `dist/`.
+From the source folder, rebuild the wheel and the source package with `python -m pip install build` and then `python -m build`. The output goes to `dist/`.
 
-## Chạy từ mã nguồn
+## Run from source
 
-Cần Python 3.11 trở lên và môi trường đồ họa có OpenGL. Chạy từ thư mục dự án.
+Requires Python 3.11 or newer and a graphical environment with OpenGL. Run from the project folder.
 
 ```sh
 python -m venv .venv
@@ -41,41 +43,41 @@ python -m pip install -e '.[desktop]'
 python -m robot_arm_studio
 ```
 
-Trên Windows PowerShell, dùng `.\.venv\Scripts\Activate.ps1` để kích hoạt môi trường.
+On Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`.
 
-Chọn **Cánh tay nhỏ** hoặc **Tầm với dài**, sau đó dùng bốn thanh trượt để điều khiển các khớp. Nhập chiều dài cẳng tay theo mm và nhấn Enter để cập nhật hình 3D và tọa độ TCP. Kéo chuột trong khung nhìn để xoay và cuộn để thu phóng. **Về tư thế gốc** đưa bốn góc lệnh về 0° và **Đặt lại góc nhìn** đưa camera về góc mặc định. Hệ trục gốc đế dùng mũi tên dài, hệ trục TCP dùng mũi tên ngắn tại đầu công tác. X có màu đỏ, Y màu lục và Z màu lam.
+Choose **Compact arm** (*Cánh tay nhỏ*) or **Long reach** (*Tầm với dài*), then drive the joints with the four sliders. Type the forearm length in mm and press Enter to update the 3D view and the TCP coordinates. Drag the mouse in the view to rotate and scroll to zoom. **Home pose** (*Về tư thế gốc*) sets the four commanded angles back to 0° and **Reset view** (*Đặt lại góc nhìn*) returns the camera to its default angle. The base frame uses long arrows and the TCP frame uses short arrows at the tool tip. X is red, Y is green and Z is blue.
 
-### Đi tới tọa độ TCP
+### Go to a TCP position
 
-Bấm **Đi tới tọa độ TCP…**, nhập X, Y, Z theo mm trong hệ trục gốc đế rồi bấm **Áp dụng**. Ứng dụng tìm góc lệnh trong giới hạn của từng khớp, ưu tiên thử từ tư thế hiện tại. Khi tìm được nghiệm, mô hình 3D, các thanh trượt và tọa độ TCP cập nhật cùng nhau. Hướng TCP phụ thuộc vào nghiệm tìm được.
+Click **Go to TCP…** (*Đi tới tọa độ TCP…*), enter X, Y, Z in mm in the base frame, and click **Apply** (*Áp dụng*). The app searches for commanded angles within each joint's limits and tries the current pose first. When it finds a solution, the 3D model, the sliders and the TCP coordinates update together. The TCP orientation depends on the solution found.
 
-Bộ giải số nhắm đến sai số vị trí tối đa 0,05 mm. Nếu không tìm được nghiệm trong giới hạn khớp, hộp thoại giữ tọa độ đã nhập để bạn sửa và giữ nguyên tư thế đang mô phỏng.
+The numerical solver targets a position error of at most 0.05 mm. If no solution exists within the joint limits, the dialog keeps the coordinates you entered so you can correct them, and the simulated pose is left unchanged.
 
-### Lập và phát quỹ đạo
+### Build and play a trajectory
 
-1. Mở **Quỹ đạo…**. Giữ cửa sổ này mở và dùng thanh trượt hoặc **Đi tới tọa độ TCP…** để đặt robot vào tư thế mong muốn.
-2. Bấm **Ghi tư thế hiện tại** cho từng điểm theo thứ tự muốn chạy. Có thể chọn một điểm trong danh sách để xóa.
-3. Chọn tốc độ tối đa của mỗi khớp theo °/s và bấm **Phát**. Robot đi từ tư thế hiện tại qua các điểm theo thứ tự đã ghi. Bấm **Dừng** để giữ tư thế đang mô phỏng.
+1. Open **Trajectory…** (*Quỹ đạo…*). Keep this window open and use the sliders or **Go to TCP…** to put the robot in the pose you want.
+2. Click **Record current pose** (*Ghi tư thế hiện tại*) for each waypoint, in the order you want them executed. You can select a waypoint in the list to delete it.
+3. Choose the maximum speed of each joint in °/s and click **Play** (*Phát*). The robot moves from its current pose through the recorded waypoints in order. Click **Stop** (*Dừng*) to hold the simulated pose.
 
-Mỗi đoạn nội suy tuyến tính theo góc khớp, vì vậy đường đi của TCP trong không gian có thể cong. Đường vàng cho xem trước đường TCP từ tư thế hiện tại qua các điểm. Điểm đang chọn có màu hồng. Dùng **Đổi tên**, **Cập nhật tư thế**, **Lên** và **Xuống** để chỉnh chương trình. Lưu dự án để giữ tên, thứ tự, góc khớp và tốc độ phát. Khi đổi cấu hình, các điểm giữ góc đã dạy; danh sách đánh dấu điểm vượt giới hạn để bạn sửa trước khi phát.
+Each segment is interpolated linearly in joint angles, so the TCP path in space can be curved. The yellow line previews the TCP path from the current pose through the waypoints. The selected waypoint is pink. Use **Rename** (*Đổi tên*), **Update pose** (*Cập nhật tư thế*), **Up** (*Lên*) and **Down** (*Xuống*) to edit the program. Save the project to keep names, order, joint angles and playback speed. When you change the configuration, waypoints keep their taught angles; the list flags waypoints that exceed the limits so you can fix them before playing.
 
-### Tạo và lưu dự án
+### Create and save a project
 
-1. Bấm **Mới…**, chọn một mẫu rồi nhập kích thước, vị trí và hướng TCP. Thẻ **Các khớp** cho chỉnh trục quay, chiều lệnh, độ lệch gốc và giới hạn góc của từng khớp. Dùng **Chỉnh cấu hình…** để sửa robot của dự án đang mở.
-2. Dùng bốn thanh trượt để kiểm tra cấu hình. Với khớp có khoảng góc loại trừ 0°, **Về tư thế gốc** dùng giới hạn gần 0° nhất. Khớp có hai giới hạn bằng nhau giữ cố định tại góc đó.
-3. Bấm **Lưu** hoặc **Lưu thành…**, chọn file `.json`. **Mở…** khôi phục cấu hình và góc đã lưu để dựng lại robot và TCP. Dấu `*` cạnh tên dự án báo có thay đổi chưa lưu.
+1. Click **New…** (*Mới…*), choose a template, and enter the dimensions, position and orientation of the TCP. The **Joints** tab (*Các khớp*) lets you edit each joint's rotation axis, command direction, zero offset and angle limits. Use **Edit configuration…** (*Chỉnh cấu hình…*) to change the robot of the open project.
+2. Use the four sliders to check the configuration. For a joint whose allowed range excludes 0°, **Home pose** uses the limit closest to 0°. A joint whose two limits are equal stays fixed at that angle.
+3. Click **Save** (*Lưu*) or **Save as…** (*Lưu thành…*) and choose a `.json` file. **Open…** (*Mở…*) restores the saved configuration and angles and rebuilds the robot and its TCP. An `*` next to the project name means there are unsaved changes.
 
-Ứng dụng đọc được dự án phiên bản 1 với chương trình trống. JSON mới có `schema_version: 2` và lưu theo mét, radian. `robot` chứa cấu hình. Trong `state`, `joint_angles_rad` lưu góc lệnh theo thứ tự đế, vai, khuỷu, cổ tay. `cartesian_pose` lưu vị trí và ma trận quay TCP, còn `source` ghi `simulation`. Khi mở file, app đối chiếu tư thế đã lưu với kết quả động học thuận trước khi thay dự án đang mở. Khi lưu đè, app ghi xong file tạm trong cùng thư mục rồi thay file đích.
+The app reads version 1 projects with an empty program. New JSON files use `schema_version: 2` and store metres and radians. `robot` holds the configuration. Inside `state`, `joint_angles_rad` stores the commanded angles in the order base, shoulder, elbow, wrist. `cartesian_pose` stores the TCP position and rotation matrix, and `source` is `simulation`. When it opens a file, the app checks the saved pose against the forward-kinematics result before it replaces the open project. When it overwrites a file, the app writes a temporary file in the same folder first and then replaces the target.
 
-### Kiểm tra
+### Tests
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-Các ca kiểm thử giao diện cần cài phần phụ thuộc `desktop` và chạy trong phiên có màn hình. Trên Linux, có thể dùng X11 hoặc Wayland. Để chỉ dùng lõi động học, cài bằng `python -m pip install -e .`.
+The interface tests need the `desktop` dependencies and a session with a display. On Linux you can use X11 or Wayland. To use only the kinematics core, install it with `python -m pip install -e .`.
 
-## Tính tư thế từ Python
+## Compute a pose from Python
 
 ```python
 from math import radians
@@ -85,20 +87,20 @@ from robot_arm_studio.core import COMPACT_ARM, LONG_REACH_ARM, forward_kinematic
 angles_rad = (0.0, 0.0, radians(90), 0.0)
 for robot in (COMPACT_ARM, LONG_REACH_ARM):
     pose = forward_kinematics(robot, angles_rad)
-    print((pose.tcp[:3, 3] * 1000).round(3))  # mm để hiển thị
+    print((pose.tcp[:3, 3] * 1000).round(3))  # mm for display
 ```
 
-Với khuỷu gập +90°, đầu công tác của mẫu nhỏ ở **(200, 0, 350) mm** và của mẫu tầm với dài ở **(320, 0, 550) mm**. Ở tư thế 0°, hai điểm lần lượt là **(450, 0, 100) mm** và **(710, 0, 160) mm**.
+With the elbow bent by +90°, the tool tip of the compact model is at **(200, 0, 350) mm** and that of the long-reach model is at **(320, 0, 550) mm**. At the 0° pose, the two points are **(450, 0, 100) mm** and **(710, 0, 160) mm** respectively.
 
-### Quy ước
+### Conventions
 
-- Đầu vào dùng mét và radian. Góc theo thứ tự đế, vai, khuỷu, cổ tay.
-- Hệ tọa độ tay phải có gốc tại tâm đế, +Z đi lên và +X hướng từ vai ra trước khi các góc hình học bằng 0. Hai mẫu quay đế quanh +Z và gập ba khớp còn lại quanh −Y. Trục của mỗi khớp được khai báo trong hệ cục bộ ở tư thế góc hình học 0.
-- `JointConfig` khai báo trục quay, giới hạn góc lệnh, chiều lệnh **+1** hoặc **−1** và độ lệch gốc. Góc hình học bằng `zero_offset_rad + direction * commanded_rad`. Giới hạn áp dụng cho góc lệnh, gồm cả hai đầu mút. Hàm trả lỗi kèm tên khớp khi một góc vượt giới hạn.
-- `RobotConfig` lưu chiều cao đế và chiều dài các khâu. Khớp vai nằm theo +Z của đế. Khuỷu, cổ tay và mặt bích lần lượt nằm theo +X của hệ trục liền trước. `ToolConfig` lưu vị trí và roll/pitch/yaw của TCP trong hệ mặt bích, với ma trận quay `Rz(yaw) @ Ry(pitch) @ Rx(roll)`.
-- `RobotPose` trả ma trận đồng nhất 4×4 cho đế, vai, khuỷu, cổ tay, mặt bích và TCP. Mỗi ma trận đổi điểm từ hệ trục cục bộ sang hệ gốc đế bằng `T @ [x, y, z, 1]`. Vị trí nằm ở `T[:3, 3]` và hướng ở `T[:3, :3]`.
+- Inputs are in metres and radians. Angles are ordered base, shoulder, elbow, wrist.
+- The frame is right-handed with its origin at the base centre, +Z pointing up, and +X pointing forward from the shoulder when the geometric angles are zero. Both models rotate the base about +Z and bend the other three joints about −Y. Each joint's axis is declared in the local frame at geometric angle 0.
+- `JointConfig` declares the rotation axis, the commanded-angle limits, the command direction (**+1** or **−1**) and the zero offset. The geometric angle equals `zero_offset_rad + direction * commanded_rad`. Limits apply to the commanded angle, including both end points. The function returns an error naming the joint when an angle is outside its limits.
+- `RobotConfig` stores the base height and the link lengths. The shoulder joint lies along the base's +Z. The elbow, wrist and flange lie along +X of the preceding frame. `ToolConfig` stores the TCP position and roll/pitch/yaw in the flange frame, with the rotation matrix `Rz(yaw) @ Ry(pitch) @ Rx(roll)`.
+- `RobotPose` returns a 4×4 homogeneous matrix for the base, shoulder, elbow, wrist, flange and TCP. Each matrix maps a point from the local frame to the base frame with `T @ [x, y, z, 1]`. The position is in `T[:3, 3]` and the orientation in `T[:3, :3]`.
 
-Có thể tùy biến mẫu bằng `dataclasses.replace`. Ví dụ sau đảo chiều lệnh của khuỷu và giữ nguyên hình học.
+You can customise a model with `dataclasses.replace`. The example below reverses the elbow's command direction and keeps the geometry unchanged.
 
 ```python
 from dataclasses import replace
@@ -108,10 +110,10 @@ from robot_arm_studio.core import COMPACT_ARM
 robot = replace(COMPACT_ARM, elbow=replace(COMPACT_ARM.elbow, direction=-1))
 ```
 
-## Giao diện Studio dùng React và Tauri
+## Studio interface with React and Tauri
 
-Trong thư mục `desktop`, chạy `npm ci` rồi `npm run tauri dev` để mở bàn mô phỏng. Giao diện dùng TypeScript, React, Vite, Tailwind CSS và Three.js. Rust xử lý lệnh lưu tệp trên desktop. Cần Node.js 22.12+ hoặc 20.19+, Rust và các công cụ phát triển Tauri của hệ điều hành.
+In the `desktop` folder, run `npm ci` and then `npm run tauri dev` to open the simulation bench. The interface uses TypeScript, React, Vite, Tailwind CSS and Three.js. Rust handles the desktop file-save commands. You need Node.js 22.12+ or 20.19+, Rust, and the Tauri development tools for your operating system.
 
-Trên Ubuntu, dùng `npm run tauri build -- --bundles deb`. Trên Windows, dùng `npm run tauri build -- --bundles nsis`. Gói cài đặt nằm trong `src-tauri/target/release/bundle/` trên máy build.
+On Ubuntu, use `npm run tauri build -- --bundles deb`. On Windows, use `npm run tauri build -- --bundles nsis`. The installers are in `src-tauri/target/release/bundle/` on the build machine.
 
-Workspace mới có hai mẫu robot, điều khiển khớp, tọa độ TCP, ghi và chỉnh sửa điểm, xem đường đi, phát chương trình và lưu/mở phiên `.studio.json`. Các dự án JSON của giao diện Python, cấu hình khớp tùy chỉnh và động học nghịch hiện được hỗ trợ trong ứng dụng Python.
+The new workspace has two robot models, joint control, TCP coordinates, waypoint recording and editing, path preview, program playback, and saving and opening `.studio.json` sessions. The Python app currently supports the JSON projects of the Python interface, custom joint configurations and inverse kinematics.
